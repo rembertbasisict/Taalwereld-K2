@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Taalwereld 2de kleuter – Sint-Rembert</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================
+       SINT-REMBERT KLEURENPALET – pas hier de kleuren aan
+       ===================================================== */
+    :root {
+      --sr-navy:   #1E2A5A;  /* hoofdkleur: tekst, kopbalk */
+      --sr-red:    #E8424F;
+      --sr-orange: #F7931E;
+      --sr-yellow: #FFC83D;
+      --sr-green:  #34B26E;
+      --sr-blue:   #2D8CE0;
+      --sr-purple: #8E4CC9;
+      --sr-sky-top:#8FD3FF;
+      --sr-sky-bot:#E6F6FF;
+    }
+
+    * {
+      font-family: 'Fredoka', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html { background: var(--sr-sky-bot); }
+    body {
+      background: transparent;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--sr-navy);
+    }
+
+    /* Achtergrondlandschap */
+    #bg-scene { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+    #bg-scene svg { width: 100%; height: 100%; display: block; }
+    @keyframes drift { from { transform: translateX(-20%); } to { transform: translateX(120%); } }
+    .cloud { animation: drift linear infinite; }
+    .cloud.c1 { animation-duration: 90s; }
+    .cloud.c2 { animation-duration: 120s; animation-delay: -50s; }
+    .cloud.c3 { animation-duration: 150s; animation-delay: -100s; }
+    @keyframes sunSpin { to { transform: rotate(360deg); } }
+    .sun-rays { transform-origin: 0 0; animation: sunSpin 60s linear infinite; }
+    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .balloon { animation: bob 4s ease-in-out infinite; }
+
+    /* Gekleurde accentstreep (verwijst naar 'Elk talent zijn eigen accent') */
+    .sr-stripe {
+      height: 8px;
+      background: linear-gradient(90deg,
+        var(--sr-red) 0 16.6%, var(--sr-orange) 16.6% 33.3%, var(--sr-yellow) 33.3% 50%,
+        var(--sr-green) 50% 66.6%, var(--sr-blue) 66.6% 83.3%, var(--sr-purple) 83.3% 100%);
+    }
+
+    /* Kaarten op het startscherm krijgen elk een eigen accentkleur */
+    .sym-card { --acc: var(--sr-blue); border-color: var(--acc) !important; }
+    .sym-card .sym-ring { background: radial-gradient(circle at 35% 30%, #fff 0 35%, color-mix(in srgb, var(--acc) 28%, #fff) 70%); box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--acc) 45%, #fff); }
+    .sym-card:hover { transform: translateY(-4px) rotate(-1deg); }
+
+    .bouncy-btn {
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+    }
+    .bouncy-btn:active {
+      transform: scale(0.93);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.18); opacity: 0; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+    .pulse-ring::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 4px solid #F59E0B;
+      animation: pulseRing 1.8s infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      80% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Custom scrollbar for teacher table */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+
+    /* Mirror video flip */
+    .mirror-video {
+      transform: scaleX(-1);
+    }
+
+    canvas {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- KLEURRIJKE ACHTERGROND (zon, wolken, heuvels, bloemen, ballonnen) -->
+  <div id="bg-scene" aria-hidden="true">
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8FD3FF"/>
+          <stop offset="0.6" stop-color="#D3EFFF"/>
+          <stop offset="1" stop-color="#FFF6D6"/>
+        </linearGradient>
+        <g id="cloud">
+          <ellipse cx="0" cy="0" rx="70" ry="34" fill="#fff"/>
+          <ellipse cx="-45" cy="10" rx="45" ry="26" fill="#fff"/>
+          <ellipse cx="50" cy="12" rx="50" ry="24" fill="#fff"/>
+          <ellipse cx="10" cy="-22" rx="40" ry="30" fill="#fff"/>
+        </g>
+        <g id="flower">
+          <rect x="-2" y="0" width="4" height="34" fill="#2E8B57"/>
+          <circle cx="0" cy="-8" r="9"/><circle cx="9" cy="0" r="9"/><circle cx="0" cy="8" r="9"/><circle cx="-9" cy="0" r="9"/>
+          <circle cx="0" cy="0" r="6" fill="#FFE27A"/>
+        </g>
+      </defs>
+      <rect width="1600" height="1000" fill="url(#sky)"/>
+
+      <!-- Zon -->
+      <g transform="translate(1420 150)">
+        <g class="sun-rays" fill="#FFD54A" opacity="0.55">
+          <polygon points="0,-150 14,-95 -14,-95"/><polygon points="0,150 14,95 -14,95"/>
+          <polygon points="-150,0 -95,14 -95,-14"/><polygon points="150,0 95,14 95,-14"/>
+          <polygon points="106,-106 76,-58 58,-76"/><polygon points="-106,106 -76,58 -58,76"/>
+          <polygon points="-106,-106 -58,-76 -76,-58"/><polygon points="106,106 58,76 76,58"/>
+        </g>
+        <circle r="82" fill="#FFC83D"/>
+        <circle r="66" fill="#FFD95E"/>
+        <circle cx="-24" cy="-8" r="7" fill="#7A4A00"/><circle cx="24" cy="-8" r="7" fill="#7A4A00"/>
+        <path d="M-28 18 Q0 44 28 18" stroke="#7A4A00" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <circle cx="-42" cy="14" r="10" fill="#FF9E7A" opacity="0.6"/><circle cx="42" cy="14" r="10" fill="#FF9E7A" opacity="0.6"/>
+      </g>
+
+      <!-- Wolken -->
+      <g class="cloud c1"><use href="#cloud" x="0" y="140" transform="scale(1.1)"/></g>
+      <g class="cloud c2"><use href="#cloud" x="0" y="260" opacity="0.9"/></g>
+      <g class="cloud c3"><use href="#cloud" x="0" y="90" transform="scale(0.8)" opacity="0.85"/></g>
+
+      <!-- Ballonnen -->
+      <g class="balloon" style="animation-delay:-1s">
+        <path d="M180 330 q-6 60 6 110" stroke="#94A3B8" stroke-width="2" fill="none"/>
+        <ellipse cx="180" cy="300" rx="30" ry="38" fill="#E8424F"/>
+        <ellipse cx="170" cy="288" rx="8" ry="12" fill="#fff" opacity="0.45"/>
+      </g>
+      <g class="balloon" style="animation-delay:-2.5s">
+        <path d="M240 360 q8 50 -4 100" stroke="#94A3B8" stroke-width="2" fill="none"/>
+        <ellipse cx="240" cy="330" rx="26" ry="33" fill="#2D8CE0"/>
+        <ellipse cx="232" cy="320" rx="7" ry="10" fill="#fff" opacity="0.45"/>
+      </g>
+      <g class="balloon">
+        <path d="M120 380 q-4 50 4 90" stroke="#94A3B8" stroke-width="2" fill="none"/>
+        <ellipse cx="120" cy="352" rx="24" ry="30" fill="#FFC83D"/>
+        <ellipse cx="113" cy="343" rx="6" ry="9" fill="#fff" opacity="0.5"/>
+      </g>
+
+      <!-- Regenboog -->
+      <g fill="none" stroke-width="22" opacity="0.35" transform="translate(800 1000)">
+        <path d="M-620 0 A620 560 0 0 1 620 0" stroke="#E8424F"/>
+        <path d="M-598 0 A598 538 0 0 1 598 0" stroke="#F7931E"/>
+        <path d="M-576 0 A576 516 0 0 1 576 0" stroke="#FFC83D"/>
+        <path d="M-554 0 A554 494 0 0 1 554 0" stroke="#34B26E"/>
+        <path d="M-532 0 A532 472 0 0 1 532 0" stroke="#2D8CE0"/>
+        <path d="M-510 0 A510 450 0 0 1 510 0" stroke="#8E4CC9"/>
+      </g>
+
+      <!-- Heuvels -->
+      <path d="M0 800 Q250 680 520 780 T1060 760 T1600 740 V1000 H0 Z" fill="#9BE08A"/>
+      <path d="M0 860 Q300 770 640 860 T1300 840 T1600 860 V1000 H0 Z" fill="#6CCB6A"/>
+      <path d="M0 930 Q400 860 820 930 T1600 920 V1000 H0 Z" fill="#43B05C"/>
+
+      <!-- Boompje -->
+      <g transform="translate(1350 760)">
+        <rect x="-10" y="0" width="20" height="70" rx="6" fill="#9C6B3F"/>
+        <circle cx="0" cy="-20" r="55" fill="#2E9E55"/>
+        <circle cx="-35" cy="5" r="35" fill="#34B26E"/>
+        <circle cx="35" cy="5" r="35" fill="#34B26E"/>
+        <circle cx="-15" cy="-30" r="7" fill="#E8424F"/><circle cx="20" cy="-10" r="7" fill="#E8424F"/><circle cx="-30" cy="10" r="7" fill="#E8424F"/>
+      </g>
+
+      <!-- Bloemen -->
+      <use href="#flower" x="90"  y="905" fill="#E8424F"/>
+      <use href="#flower" x="160" y="925" fill="#8E4CC9"/>
+      <use href="#flower" x="420" y="915" fill="#F7931E"/>
+      <use href="#flower" x="700" y="935" fill="#2D8CE0"/>
+      <use href="#flower" x="980" y="920" fill="#E8424F"/>
+      <use href="#flower" x="1180" y="930" fill="#FFC83D"/>
+      <use href="#flower" x="1500" y="915" fill="#8E4CC9"/>
+
+      <!-- Accent-confetti -->
+      <g opacity="0.7">
+        <circle cx="420" cy="120" r="9" fill="#E8424F"/>
+        <circle cx="620" cy="220" r="7" fill="#34B26E"/>
+        <circle cx="980" cy="110" r="10" fill="#8E4CC9"/>
+        <circle cx="1120" cy="300" r="7" fill="#F7931E"/>
+        <circle cx="760" cy="80" r="6" fill="#2D8CE0"/>
+        <rect x="300" y="420" width="14" height="14" rx="3" fill="#FFC83D" transform="rotate(20 307 427)"/>
+        <rect x="1250" y="470" width="14" height="14" rx="3" fill="#2D8CE0" transform="rotate(-15 1257 477)"/>
+        <path d="M520 360 l8 -20 l8 20 z" fill="#E8424F"/>
+        <path d="M1500 380 l8 -20 l8 20 z" fill="#34B26E"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- TOP NAVIGATION BAR (Always accessible for toddlers & teacher) -->
+  <header class="w-full sticky top-0 z-40 shadow-md">
+  <div class="px-3 sm:px-6 py-3 flex items-center justify-between bg-white/90 backdrop-blur-md">
+    <!-- Left: Repeat Audio Instruction + Back to Map -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <button id="btn-repeat-audio" onclick="repeatLastInstruction()" aria-label="Herhaal de uitleg"
+        class="bouncy-btn relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 shadow-md border-b-4 border-amber-600 flex items-center justify-center text-3xl">
+        🔊
+      </button>
+
+      <button id="btn-back-map" onclick="navigateTo('map')" aria-label="Terug naar de kaart"
+        class="hidden bouncy-btn h-14 sm:h-16 px-4 sm:px-5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white font-bold shadow-md border-b-4 border-sky-700 flex items-center gap-2 text-lg sm:text-xl">
+        <span>🗺️</span>
+        <span class="hidden sm:inline">Speelkaart</span>
+      </button>
+    </div>
+
+    <!-- Center: Active Toddler Badge -->
+    <div id="active-child-banner" class="hidden items-center gap-3 bg-amber-50 px-4 py-2 rounded-2xl border-4 border-amber-300 shadow-inner">
+      <span id="banner-symbol" class="text-3xl sm:text-4xl">🍎</span>
+      <div class="flex flex-col">
+        <span id="banner-name" class="font-bold text-base sm:text-lg leading-tight" style="color:var(--sr-navy)">Appel</span>
+        <div class="flex items-center gap-1 text-sm text-amber-600 font-semibold">
+          <span>⭐</span>
+          <span id="banner-stars">0</span>
+          <span id="banner-level-badge" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-indigo-200 text-indigo-900">Ster 2</span>
+        </div>
+      </div>
+      <button onclick="logoutChild()" title="Ander kind kiezen"
+        class="bouncy-btn ml-2 w-10 h-10 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center text-lg hover:bg-rose-50">
+        🔄
+      </button>
+    </div>
+
+    <!-- App Title on Login Screen -->
+    <div id="login-title-banner" class="flex items-center gap-3">
+      <!-- Accent-beeldmerk -->
+      <svg viewBox="0 0 48 48" width="48" height="48" class="w-11 h-11 sm:w-12 sm:h-12 shrink-0" aria-hidden="true">
+        <circle cx="24" cy="24" r="23" fill="var(--sr-navy)"/>
+        <circle cx="15" cy="17" r="6" fill="var(--sr-red)"/>
+        <circle cx="33" cy="17" r="6" fill="var(--sr-yellow)"/>
+        <circle cx="15" cy="32" r="6" fill="var(--sr-blue)"/>
+        <circle cx="33" cy="32" r="6" fill="var(--sr-green)"/>
+        <circle cx="24" cy="24.5" r="4.5" fill="#fff"/>
+      </svg>
+      <div class="flex flex-col leading-tight">
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight" style="color:var(--sr-navy)">Sint-Rembert <span style="color:var(--sr-orange)">Taalwereld</span></h1>
+        <span class="hidden sm:block text-xs font-semibold text-slate-500">Elk talent zijn eigen accent ✨</span>
+      </div>
+    </div>
+
+    <!-- Right: Teacher Dashboard Button -->
+    <button onclick="openTeacherGate()" aria-label="Leerkracht instellingen"
+      class="bouncy-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 border-b-4 border-slate-300 shadow-sm flex flex-col items-center justify-center">
+      <span class="text-2xl">🔒</span>
+      <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Juf/Meester</span>
+    </button>
+  </div>
+  <div class="sr-stripe"></div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main id="app-container" class="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-6 flex flex-col justify-center">
+    <!-- Dynamic views are injected here -->
+  </main>
+
+  <!-- CELEBRATION OVERLAY (Star earned feedback) -->
+  <div id="celebration-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="pop-in bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl border-8 border-amber-300">
+      <div class="text-7xl mb-3 float-slow">🌟</div>
+      <h2 id="celebration-title" class="text-3xl font-bold text-amber-600 mb-2">Super gedaan!</h2>
+      <p id="celebration-text" class="text-lg text-slate-600 mb-6">Je hebt een ster verdiend!</p>
+      <button onclick="closeCelebration()"
+        class="bouncy-btn w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white text-2xl font-bold border-b-4 border-emerald-700 shadow-lg">
+        Verder spelen! 🚀
+      </button>
+    </div>
+  </div>
+
+  <!-- TEACHER PIN GATE MODAL -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="pop-in bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl border-4 border-slate-200">
+      <div class="text-4xl mb-2">🔐</div>
+      <h2 class="text-2xl font-bold text-slate-800">Leerkrachtentoegang</h2>
+      <p class="text-sm text-slate-500 mb-4">Voer de pincode in (standaard: <strong class="text-indigo-600">1234</strong>)</p>
+      <div id="pin-display" class="text-3xl tracking-[0.5em] font-bold bg-slate-100 py-3 rounded-2xl mb-4 text-slate-800 h-14 flex items-center justify-center">
+        ••••
+      </div>
+      <div class="grid grid-cols-3 gap-2 mb-4">
+        <button onclick="enterPinDigit('1')" class="bouncy-btn py-3 bg-slate-100 rounded-xl text-2xl font-bold hover:bg-slate-200">1</button>
+        <button onclick="enterPinDigit('2')" class="bouncy-btn py-3 bg-slate-100 rounded-xl text-2xl font-bold hover:bg-slate-200">2</button>
+        <button onclick="enterPinDigit('3')" class="bouncy-btn py-3 bg-slate-100 rounded-xl text-2xl font-bold hover:bg-slate-200">3</button>
+        <button onclick="enterPinDigit('4')" class="bouncy-btn py-3 bg-slate-100 rounded-xl text-2xl font-bold hover:bg-slate-200">4</button>
+        <button onclick="enterPinDigit('5')" class="bouncy-btn py-3 bg-slate-100 rounded-xl text-2xl font-bold hover:bg-slate-200">5</button>
+        <button onclick="enterPinDigit('6')" class="bouncy-btn py-3 bg-slate-100 rounded-xl text-2xl font-bold hover:bg-slate-200">6</button>
+        <button onclick="enterPinDigit('7')" class="bouncy-btn py-3 bg-slate-100 rounded-xl text-2xl font-bold hover:bg-slate-200">7</button>
+        <button onclick="enterPinDigit('8')" class="bouncy-btn py-3 bg-slate-100 rounded-xl text-2xl font-bold hover:bg-slate-200">8</button>
+        <button onclick="enterPinDigit('9')" class="bouncy-btn py-3 bg-slate-100 rounded-xl text-2xl font-bold hover:bg-slate-200">9</button>
+        <button onclick="closePinModal()" class="bouncy-btn py-3 bg-rose-100 text-rose-700 rounded-xl text-lg font-bold">Sluit</button>
+        <button onclick="enterPinDigit('0')" class="bouncy-btn py-3 bg-slate-100 rounded-xl text-2xl font-bold hover:bg-slate-200">0</button>
+        <button onclick="clearPin()" class="bouncy-btn py-3 bg-amber-100 text-amber-800 rounded-xl text-lg font-bold">Wis</button>
+      </div>
+      <p id="pin-error" class="text-rose-600 text-sm font-semibold hidden">Foute pincode, probeer 1234.</p>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. STATE & CURRICULUM DATA (OP.STAP 2DE KLEUTER)
+       ========================================================================== */
+    const STORAGE_KEY = 'opstap_taalwereld_gk2_v1'; // zelfde sleutel: bestaande sterren blijven bewaard
+
+    const DEFAULT_CHILDREN = [
+      { id: 'c1', symbol: '🍎', symbolName: 'Appel', level: 2, stars: 3, progress: { '1.2.GK2.1-2': true } },
+      { id: 'c2', symbol: '🐻', symbolName: 'Beer', level: 1, stars: 1, progress: {} },
+      { id: 'c3', symbol: '🚀', symbolName: 'Raket', level: 3, stars: 5, progress: { '1.2.GK2.1-2': true, '1.2.GK2.8-11': true } },
+      { id: 'c4', symbol: '☀️', symbolName: 'Zon', level: 2, stars: 2, progress: { '1.3.GK2.3-12': true } },
+      { id: 'c5', symbol: '🌸', symbolName: 'Bloem', level: 2, stars: 4, progress: { '1.2.GK2.16-20': true } },
+      { id: 'c6', symbol: '🚗', symbolName: 'Auto', level: 1, stars: 0, progress: {} },
+      { id: 'c7', symbol: '🦋', symbolName: 'Vlinder', level: 3, stars: 6, progress: { '1.2.GK2.3-4': true, '1.5.GK2.6-7': true } },
+      { id: 'c8', symbol: '🐠', symbolName: 'Vis', level: 2, stars: 2, progress: { '1.2.GK2.5 / 1.4': true } }
+    ];
+
+    const OPSTAP_GOALS_CATALOG = [
+      { code: '1.2.GK2.1-2', corner: 'De Luistertent', desc: 'Geluiden herkennen & 2-3 geluiden in volgorde onthouden' },
+      { code: '1.2.GK2.3-4', corner: 'De Luistertent', desc: 'Rijmwoorden herkennen & woorden in klankgroepen verdelen' },
+      { code: '1.2.GK2.8-11', corner: 'Letter- & Woordfabriek', desc: 'Letters onderscheiden van cijfers/tekens & klanktekenkoppeling' },
+      { code: '1.5.GK2.6-7', corner: 'Letter- & Woordfabriek', desc: 'Lange en korte woorden vergelijken & woorddelen herkennen' },
+      { code: '1.2.GK2.16-20', corner: 'De Boekenhoek', desc: 'Kaft/titel kennen, leesrichting & verhaallijn in volgorde leggen' },
+      { code: '1.6.GK2.6-8', corner: 'De Boekenhoek', desc: 'Kern van een prentenboek navertellen (met microfoon)' },
+      { code: '1.3.GK2.3-12', corner: 'Teken- & Schrijfatelier', desc: 'Schrijfrichting (links-rechts), vormen & eigen boodschap tekenen' },
+      { code: '1.2.GK2.5 / 1.4', corner: 'Praat- & Spiegelhoek', desc: 'Klanken herhalen met mondbeeld (camera) & luisteropdrachten' }
+    ];
+
+    const EMOJI_PRESETS = ['🍎','🐻','🚀','☀️','🌸','🚗','🦋','🐠','🦁','🍓','🚂','🦉','🐢','🌈','🎈','🐶','🐱','🦊','🐸','🐝','🍉','⚽','🎸','👑'];
+
+    let appState = {
+      children: [],
+      recordings: [] // { id, childId, symbol, symbolName, corner, audioUrl, timestamp }
+    };
+
+    let currentChildId = null;
+    let currentView = 'login';
+    let lastInstructionText = 'Tik op jouw klassymbool om te starten!';
+    let activeMediaStream = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState.children = parsed.children || JSON.parse(JSON.stringify(DEFAULT_CHILDREN));
+          // Privacy: oude opgeslagen voornamen worden definitief gewist
+          appState.children.forEach(c => { delete c.childName; });
+        } else {
+          appState.children = JSON.parse(JSON.stringify(DEFAULT_CHILDREN));
+        }
+      } catch (e) {
+        appState.children = JSON.parse(JSON.stringify(DEFAULT_CHILDREN));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          children: appState.children
+        }));
+      } catch (e) {
+        console.warn('Opslaan in localStorage niet gelukt', e);
+      }
+    }
+
+    function getActiveChild() {
+      return appState.children.find(c => c.id === currentChildId) || null;
+    }
+
+    /* ==========================================================================
+       2. DUTCH VOICE SYNTHESIS & SYNTHESIZED SOUND EFFECTS (OFFLINE-READY)
+       ========================================================================== */
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function speakDutch(text, rate = 0.92) {
+      lastInstructionText = text;
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'nl-BE';
+      utterance.rate = rate;
+      utterance.pitch = 1.12; // Warm, friendly pitch for toddlers
+
+      // Pick best Dutch voice if available
+      const voices = window.speechSynthesis.getVoices();
+      const nlVoice = voices.find(v => v.lang.includes('nl-BE')) || voices.find(v => v.lang.includes('nl'));
+      if (nlVoice) utterance.voice = nlVoice;
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function repeatLastInstruction() {
+      speakDutch(lastInstructionText);
+    }
+
+    // Synthesized Sound Effects using Web Audio API
+    function playTone(freq, type = 'sine', duration = 0.3, delay = 0, gainVal = 0.25) {
+      const ctx = getAudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(gainVal, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration);
+    }
+
+    function playSuccessChime() {
+      playTone(523.25, 'triangle', 0.2, 0);     // C5
+      playTone(659.25, 'triangle', 0.2, 0.12);  // E5
+      playTone(783.99, 'triangle', 0.35, 0.24); // G5
+      playTone(1046.5, 'sine', 0.5, 0.38);      // C6
+    }
+
+    function playGentleTryAgain() {
+      playTone(330, 'sine', 0.22, 0);
+      playTone(293.66, 'sine', 0.3, 0.18);
+    }
+
+    // Distinct recognizable sounds for "Geluiden-trein" (OP.STAP 1.2.GK2.1 & 2.2)
+    const SOUND_ITEMS = [
+      {
+        id: 'hond',
+        label: 'Hond',
+        emoji: '🐶',
+        play: () => {
+          // Two sharp barks ("Woef woef")
+          const ctx = getAudioContext();
+          [0, 0.32].forEach(offset => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, ctx.currentTime + offset);
+            osc.frequency.exponentialRampToValueAtTime(420, ctx.currentTime + offset + 0.08);
+            osc.frequency.exponentialRampToValueAtTime(160, ctx.currentTime + offset + 0.22);
+            gain.gain.setValueAtTime(0.28, ctx.currentTime + offset);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + offset + 0.23);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + offset);
+            osc.stop(ctx.currentTime + offset + 0.24);
+          });
+        }
+      },
+      {
+        id: 'fietsbel',
+        label: 'Fietsbel',
+        emoji: '🚲',
+        play: () => {
+          // Ring-ring high metallic bell
+          [0, 0.14, 0.28, 0.42].forEach(offset => {
+            playTone(1760, 'sine', 0.12, offset, 0.22);
+            playTone(2637, 'sine', 0.12, offset, 0.12);
+          });
+        }
+      },
+      {
+        id: 'trom',
+        label: 'Trommel',
+        emoji: '🥁',
+        play: () => {
+          // Deep rhythmic drum beats
+          const ctx = getAudioContext();
+          [0, 0.28, 0.52].forEach(offset => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(150, ctx.currentTime + offset);
+            osc.frequency.exponentialRampToValueAtTime(48, ctx.currentTime + offset + 0.22);
+            gain.gain.setValueAtTime(0.45, ctx.currentTime + offset);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + offset + 0.24);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + offset);
+            osc.stop(ctx.currentTime + offset + 0.25);
+          });
+        }
+      },
+      {
+        id: 'vogeltje',
+        label: 'Vogel',
+        emoji: '🐦',
+        play: () => {
+          // High chirps
+          const ctx = getAudioContext();
+          [0, 0.25, 0.45].forEach(offset => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(1400, ctx.currentTime + offset);
+            osc.frequency.exponentialRampToValueAtTime(2400, ctx.currentTime + offset + 0.12);
+            gain.gain.setValueAtTime(0.2, ctx.currentTime + offset);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + offset + 0.14);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + offset);
+            osc.stop(ctx.currentTime + offset + 0.15);
+          });
+        }
+      },
+      {
+        id: 'regen',
+        label: 'Regendruppels',
+        emoji: '🌧️',
+        play: () => {
+          // Plip-plop water droplets
+          const freqs = [880, 1174, 987, 1318, 1046];
+          freqs.forEach((f, idx) => {
+            playTone(f, 'sine', 0.12, idx * 0.14, 0.22);
+          });
+        }
+      }
+    ];
+
+    /* ==========================================================================
+       3. NAVIGATION & REWARD HELPERS
+       ========================================================================== */
+    function stopActiveMedia() {
+      if (activeMediaStream) {
+        activeMediaStream.getTracks().forEach(track => track.stop());
+        activeMediaStream = null;
+      }
+    }
+
+    function navigateTo(viewName) {
+      stopActiveMedia();
+      currentView = viewName;
+
+      const btnBackMap = document.getElementById('btn-back-map');
+      const activeBanner = document.getElementById('active-child-banner');
+      const loginBanner = document.getElementById('login-title-banner');
+
+      if (viewName === 'login' || viewName === 'teacher') {
+        btnBackMap.classList.add('hidden');
+        activeBanner.classList.add('hidden');
+        activeBanner.classList.remove('flex');
+        loginBanner.classList.remove('hidden');
+      } else {
+        loginBanner.classList.add('hidden');
+        activeBanner.classList.remove('hidden');
+        activeBanner.classList.add('flex');
+        if (viewName === 'map') {
+          btnBackMap.classList.add('hidden');
+        } else {
+          btnBackMap.classList.remove('hidden');
+        }
+      }
+
+      updateChildBanner();
+
+      switch (viewName) {
+        case 'login': renderLoginScreen(); break;
+        case 'map': renderMapScreen(); break;
+        case 'corner-luister': renderLuistertent(); break;
+        case 'corner-letters': renderLetterFabriek(); break;
+        case 'corner-boeken': renderBoekenhoek(); break;
+        case 'corner-teken': renderTekenAtelier(); break;
+        case 'corner-spiegel': renderSpiegelHoek(); break;
+        case 'teacher': renderTeacherDashboard(); break;
+      }
+    }
+
+    function updateChildBanner() {
+      const child = getActiveChild();
+      if (!child) return;
+      document.getElementById('banner-symbol').textContent = child.symbol;
+      document.getElementById('banner-name').textContent = child.symbolName;
+      document.getElementById('banner-stars').textContent = child.stars;
+      document.getElementById('banner-level-badge').textContent = `Ster ${child.level}`;
+    }
+
+    function awardStar(goalCode, message = 'Wat heb jij dat knap gedaan! Je verdient een ster!') {
+      const child = getActiveChild();
+      if (child) {
+        child.stars += 1;
+        if (goalCode) child.progress[goalCode] = true;
+        saveState();
+        updateChildBanner();
+      }
+      playSuccessChime();
+      speakDutch(message);
+      document.getElementById('celebration-text').textContent = message;
+      document.getElementById('celebration-modal').classList.remove('hidden');
+    }
+
+    function closeCelebration() {
+      document.getElementById('celebration-modal').classList.add('hidden');
+    }
+
+    /* ==========================================================================
+       4. SCREEN 1: KLASSYMBOOL LOGIN SCREEN
+       ========================================================================== */
+    function renderLoginScreen() {
+      const container = document.getElementById('app-container');
+      lastInstructionText = 'Wie ben jij? Tik op jouw klassymbool!';
+
+      const accents = ['--sr-red', '--sr-orange', '--sr-yellow', '--sr-green', '--sr-blue', '--sr-purple'];
+      const cardsHtml = appState.children.map((child, i) => `
+        <button onclick="selectChild('${child.id}')" style="--acc: var(${accents[i % accents.length]})"
+          class="sym-card bouncy-btn bg-white/95 rounded-3xl p-4 sm:p-6 shadow-lg border-4 border-b-8 flex flex-col items-center justify-center gap-2 transition-all">
+          <div class="sym-ring w-20 h-20 sm:w-28 sm:h-28 rounded-full flex items-center justify-center text-5xl sm:text-7xl">
+            ${child.symbol}
+          </div>
+          <span class="text-xl sm:text-2xl font-bold" style="color:var(--sr-navy)">${child.symbolName}</span>
+        </button>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="w-full text-center pop-in">
+          <div class="inline-flex items-center gap-3 bg-white/95 px-6 py-3 rounded-full shadow-lg border-4 mb-6" style="border-color:var(--sr-yellow)">
+            <span class="text-3xl float-slow">👋</span>
+            <h2 class="text-2xl sm:text-3xl font-bold" style="color:var(--sr-navy)">Wie ben jij? Tik op jouw symbool!</h2>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-6">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectChild(childId) {
+      getAudioContext(); // Unlock iPad audio on first touch
+      currentChildId = childId;
+      const child = getActiveChild();
+      const greetingName = child.symbolName;
+      speakDutch(`Dag ${greetingName}, leuk dat je er bent! Kies een speelhoek op de kaart.`);
+      navigateTo('map');
+    }
+
+    function logoutChild() {
+      currentChildId = null;
+      speakDutch('Wie ben jij? Tik op jouw klassymbool.');
+      navigateTo('login');
+    }
+
+    /* ==========================================================================
+       5. SCREEN 2: DE SPEELWERELD (5 SPEELHOEKEN)
+       ========================================================================== */
+    function renderMapScreen() {
+      const container = document.getElementById('app-container');
+      const child = getActiveChild();
+      lastInstructionText = 'Waar wil je spelen? Tik op een speelhoek!';
+
+      const corners = [
+        {
+          id: 'corner-luister',
+          title: 'De Luistertent',
+          subtitle: 'Geluiden, rijmen & klankgroepen',
+          emoji: '🎪',
+          bg: 'from-amber-400 to-orange-500',
+          border: 'border-orange-700',
+          goals: 'OP.STAP 1.2.GK2.1 - 2.4',
+          done: child.progress['1.2.GK2.1-2'] || child.progress['1.2.GK2.3-4']
+        },
+        {
+          id: 'corner-letters',
+          title: 'Letter- & Woordfabriek',
+          subtitle: 'Letters vissen & lange woorden',
+          emoji: '🏭',
+          bg: 'from-sky-400 to-blue-600',
+          border: 'border-blue-800',
+          goals: 'OP.STAP 1.2.GK2.8 - 11 / 1.5',
+          done: child.progress['1.2.GK2.8-11'] || child.progress['1.5.GK2.6-7']
+        },
+        {
+          id: 'corner-boeken',
+          title: 'De Boekenhoek',
+          subtitle: 'Prentenboek & verhaal vertellen',
+          emoji: '📚',
+          bg: 'from-emerald-400 to-teal-600',
+          border: 'border-teal-800',
+          goals: 'OP.STAP 1.2.GK2.16 - 20 / 1.6',
+          done: child.progress['1.2.GK2.16-20'] || child.progress['1.6.GK2.6-8']
+        },
+        {
+          id: 'corner-teken',
+          title: 'Teken- & Schrijfatelier',
+          subtitle: 'Schrijfpatronen & schatkaart',
+          emoji: '🎨',
+          bg: 'from-pink-400 to-rose-600',
+          border: 'border-rose-800',
+          goals: 'OP.STAP 1.3.GK2.3 - 12',
+          done: child.progress['1.3.GK2.3-12']
+        },
+        {
+          id: 'corner-spiegel',
+          title: 'Praat- & Spiegelhoek',
+          subtitle: 'Mondbeeld camera & luisteren',
+          emoji: '🪞',
+          bg: 'from-purple-400 to-indigo-600',
+          border: 'border-indigo-800',
+          goals: 'OP.STAP 1.2.GK2.5 / 1.4',
+          done: child.progress['1.2.GK2.5 / 1.4']
+        }
+      ];
+
+      container.innerHTML = `
+        <div class="w-full pop-in">
+          <div class="text-center mb-6">
+            <h2 class="inline-block bg-white/95 px-6 py-3 rounded-full shadow-lg border-4 text-2xl sm:text-3xl font-bold" style="border-color:var(--sr-green); color:var(--sr-navy)">Kies een speelhoek! 🗺️</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${corners.map(c => `
+              <button onclick="navigateTo('${c.id}')"
+                class="bouncy-btn relative bg-gradient-to-br ${c.bg} text-white rounded-3xl p-6 shadow-xl border-b-8 ${c.border} flex flex-col items-center text-center">
+                ${c.done ? `<span class="absolute top-4 right-4 bg-white text-amber-500 text-2xl w-11 h-11 rounded-full flex items-center justify-center shadow-md">⭐</span>` : ''}
+                <div class="w-24 h-24 rounded-full bg-white/25 flex items-center justify-center text-6xl mb-3 shadow-inner">
+                  ${c.emoji}
+                </div>
+                <h3 class="text-2xl font-bold mb-1">${c.title}</h3>
+                <p class="text-white/90 text-base font-medium mb-3">${c.subtitle}</p>
+                <span class="text-xs bg-black/20 px-3 py-1 rounded-full font-semibold">${c.goals}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       6. SPEELHOEK 1: DE LUISTERTENT (GELUIDEN-TREIN, RIJM & KLANKGROEPEN)
+       OP.STAP 1.2.GK2.1, 1.2.GK2.2, 1.2.GK2.3, 1.2.GK2.4
+       ========================================================================== */
+    let luisterState = {
+      mode: 'trein', // 'trein' | 'rijm' | 'klankgroep'
+      sequence: [],
+      userSequence: [],
+      isPlaying: false,
+      rhymeIndex: 0,
+      syllableIndex: 0,
+      tappedSyllables: 0
+    };
+
+    const RHYME_PAIRS = [
+      { target: { word: 'Muis', emoji: '🐭' }, match: { word: 'Huis', emoji: '🏠' }, distractors: [{ word: 'Bal', emoji: '⚽' }, { word: 'Boom', emoji: '🌳' }] },
+      { target: { word: 'Doos', emoji: '📦' }, match: { word: 'Roos', emoji: '🌹' }, distractors: [{ word: 'Kist', emoji: '🧰' }, { word: 'Vis', emoji: '🐠' }] },
+      { target: { word: 'Sok', emoji: '🧦' }, match: { word: 'Klok', emoji: '⏰' }, distractors: [{ word: 'Schoen', emoji: '👟' }, { word: 'Peer', emoji: '🍐' }] },
+      { target: { word: 'Haan', emoji: '🐓' }, match: { word: 'Maan', emoji: '🌙' }, distractors: [{ word: 'Koe', emoji: '🐄' }, { word: 'Auto', emoji: '🚗' }] }
+    ];
+
+    const SYLLABLE_WORDS = [
+      { word: 'Varken', parts: ['var', 'ken'], emoji: '🐷' },
+      { word: 'Banaan', parts: ['ba', 'naan'], emoji: '🍌' },
+      { word: 'Kabouter', parts: ['ka', 'bou', 'ter'], emoji: '🍄' },
+      { word: 'Vlinder', parts: ['vlin', 'der'], emoji: '🦋' },
+      { word: 'Schildpad', parts: ['schild', 'pad'], emoji: '🐢' }
+    ];
+
+    function renderLuistertent() {
+      const container = document.getElementById('app-container');
+      container.innerHTML = `
+        <div class="w-full pop-in bg-white/95 rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-amber-300">
+          <!-- Sub-game Selector Tabs -->
+          <div class="flex flex-wrap justify-center gap-3 mb-6">
+            <button onclick="switchLuisterMode('trein')" id="tab-trein"
+              class="bouncy-btn px-5 py-3 rounded-2xl font-bold text-lg flex items-center gap-2 border-b-4 transition-all">
+              🚂 Geluiden-trein
+            </button>
+            <button onclick="switchLuisterMode('rijm')" id="tab-rijm"
+              class="bouncy-btn px-5 py-3 rounded-2xl font-bold text-lg flex items-center gap-2 border-b-4 transition-all">
+              🐭 Rijm-spel
+            </button>
+            <button onclick="switchLuisterMode('klankgroep')" id="tab-klankgroep"
+              class="bouncy-btn px-5 py-3 rounded-2xl font-bold text-lg flex items-center gap-2 border-b-4 transition-all">
+              🥁 Klankgroepen
+            </button>
+          </div>
+
+          <div id="luister-game-area"></div>
+        </div>
+      `;
+      switchLuisterMode('trein');
+    }
+
+    function switchLuisterMode(mode) {
+      luisterState.mode = mode;
+      ['trein', 'rijm', 'klankgroep'].forEach(m => {
+        const btn = document.getElementById(`tab-${m}`);
+        if (m === mode) {
+          btn.className = 'bouncy-btn px-5 py-3 rounded-2xl font-bold text-lg flex items-center gap-2 bg-amber-400 text-amber-950 border-b-4 border-amber-600 shadow-md';
+        } else {
+          btn.className = 'bouncy-btn px-5 py-3 rounded-2xl font-bold text-lg flex items-center gap-2 bg-slate-100 text-slate-600 border-b-4 border-slate-300';
+        }
+      });
+
+      if (mode === 'trein') initGeluidenTrein();
+      if (mode === 'rijm') initRijmSpel();
+      if (mode === 'klankgroep') initKlankgroepen();
+    }
+
+    // Mini-game A: Geluiden-trein (OP.STAP 1.2.GK2.1 & 1.2.GK2.2)
+    function initGeluidenTrein() {
+      const child = getActiveChild();
+      const count = child && child.level === 3 ? 3 : 2; // Differentiate: Level 1/2 = 2 sounds, Level 3 = 3 sounds
+      const shuffled = [...SOUND_ITEMS].sort(() => Math.random() - 0.5);
+      luisterState.sequence = shuffled.slice(0, count);
+      luisterState.userSequence = [];
+
+      renderGeluidenTreinUI();
+      speakDutch(`Luister goed naar de ${count} geluiden. Tik op de grote gele knop om te luisteren!`);
+    }
+
+    function renderGeluidenTreinUI() {
+      const area = document.getElementById('luister-game-area');
+      const seq = luisterState.sequence;
+      const userSeq = luisterState.userSequence;
+
+      area.innerHTML = `
+        <div class="text-center">
+          <p class="text-sm font-semibold text-amber-700 mb-2">OP.STAP 1.2.GK2.2 • Onthoud ${seq.length} geluiden in volgorde</p>
+
+          <button onclick="playTrainSequence()"
+            class="bouncy-btn pulse-ring relative mx-auto mb-6 px-8 py-5 rounded-3xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-2xl shadow-lg border-b-4 border-amber-600 flex items-center gap-3">
+            <span class="text-4xl">👂</span>
+            <span>Luister naar de geluiden!</span>
+          </button>
+
+          <!-- Train Wagons -->
+          <div class="flex flex-wrap items-center justify-center gap-3 mb-8 bg-sky-50 p-4 rounded-3xl border-2 border-sky-200">
+            <div class="text-6xl mr-2">🚂</div>
+            ${seq.map((_, idx) => {
+              const chosen = userSeq[idx];
+              return `
+                <div onclick="removeTrainWagon(${idx})"
+                  class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl border-4 ${chosen ? 'border-emerald-500 bg-white' : 'border-dashed border-sky-400 bg-sky-100/60'} flex flex-col items-center justify-center cursor-pointer shadow-inner">
+                  ${chosen
+                    ? `<span class="text-5xl">${chosen.emoji}</span><span class="text-sm font-bold text-slate-700 mt-1">${chosen.label}</span>`
+                    : `<span class="text-3xl font-bold text-sky-400">${idx + 1}</span>`
+                  }
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Picture Choices -->
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-3 sm:gap-4 max-w-3xl mx-auto">
+            ${SOUND_ITEMS.map(item => `
+              <button onclick="pickTrainSound('${item.id}')"
+                class="bouncy-btn bg-white hover:bg-amber-50 rounded-2xl p-4 border-4 border-slate-200 hover:border-amber-400 shadow-md flex flex-col items-center">
+                <span class="text-5xl mb-1">${item.emoji}</span>
+                <span class="text-base font-bold text-slate-700">${item.label}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function playTrainSequence() {
+      if (luisterState.isPlaying) return;
+      luisterState.isPlaying = true;
+      luisterState.sequence.forEach((item, index) => {
+        setTimeout(() => {
+          item.play();
+          if (index === luisterState.sequence.length - 1) {
+            setTimeout(() => { luisterState.isPlaying = false; }, 700);
+          }
+        }, index * 1200);
+      });
+    }
+
+    function pickTrainSound(soundId) {
+      const item = SOUND_ITEMS.find(s => s.id === soundId);
+      if (!item) return;
+      item.play();
+
+      if (luisterState.userSequence.length < luisterState.sequence.length) {
+        luisterState.userSequence.push(item);
+        renderGeluidenTreinUI();
+
+        if (luisterState.userSequence.length === luisterState.sequence.length) {
+          setTimeout(() => {
+            const isCorrect = luisterState.sequence.every((s, i) => s.id === luisterState.userSequence[i].id);
+            if (isCorrect) {
+              awardStar('1.2.GK2.1-2', 'Joepie! Alle geluiden staan in de juiste volgorde in de trein!');
+              setTimeout(initGeluidenTrein, 600);
+            } else {
+              playGentleTryAgain();
+              speakDutch('Oeps, luister nog eens goed naar de volgorde!');
+              luisterState.userSequence = [];
+              renderGeluidenTreinUI();
+            }
+          }, 550);
+        }
+      }
+    }
+
+    function removeTrainWagon(index) {
+      if (luisterState.userSequence[index]) {
+        luisterState.userSequence.splice(index, 1);
+        renderGeluidenTreinUI();
+      }
+    }
+
+    // Mini-game B1: Rijm-spel (OP.STAP 1.2.GK2.3)
+    function initRijmSpel() {
+      const pair = RHYME_PAIRS[luisterState.rhymeIndex % RHYME_PAIRS.length];
+      const child = getActiveChild();
+      const distractorCount = child && child.level === 1 ? 1 : 2;
+      const options = [pair.match, ...pair.distractors.slice(0, distractorCount)].sort(() => Math.random() - 0.5);
+
+      const area = document.getElementById('luister-game-area');
+      area.innerHTML = `
+        <div class="text-center">
+          <p class="text-sm font-semibold text-amber-700 mb-3">OP.STAP 1.2.GK2.3 • Rijmwoorden herkennen</p>
+          <div class="inline-flex flex-col items-center bg-amber-100 px-8 py-5 rounded-3xl border-4 border-amber-400 mb-6 shadow-md"
+            onclick="speakDutch('${pair.target.word}')">
+            <span class="text-7xl mb-2">${pair.target.emoji}</span>
+            <span class="text-3xl font-bold text-amber-950">${pair.target.word}</span>
+            <span class="text-xs text-amber-700 mt-1">🔊 Tik om te horen</span>
+          </div>
+
+          <p class="text-xl font-bold text-slate-700 mb-4">Wat rijmt op <span class="text-amber-600">${pair.target.word}</span>?</p>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 max-w-2xl mx-auto">
+            ${options.map(opt => `
+              <button onclick="checkRhyme('${opt.word}', '${pair.match.word}', '${pair.target.word}')"
+                class="bouncy-btn bg-white hover:bg-emerald-50 rounded-3xl p-5 border-4 border-slate-200 hover:border-emerald-400 shadow-lg flex flex-col items-center">
+                <span class="text-6xl mb-2">${opt.emoji}</span>
+                <span class="text-2xl font-bold text-slate-800">${opt.word}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      speakDutch(`Wat rijmt op ${pair.target.word}?`);
+    }
+
+    function checkRhyme(chosenWord, correctWord, targetWord) {
+      if (chosenWord === correctWord) {
+        luisterState.rhymeIndex += 1;
+        awardStar('1.2.GK2.3-4', `Ja! ${targetWord} en ${correctWord} rijmen op elkaar!`);
+        setTimeout(initRijmSpel, 500);
+      } else {
+        playGentleTryAgain();
+        speakDutch(`${targetWord} en ${chosenWord} klinken op het einde niet hetzelfde. Probeer nog eens!`);
+      }
+    }
+
+    // Mini-game B2: Klankgroepen klappen (OP.STAP 1.2.GK2.4)
+    function initKlankgroepen() {
+      const item = SYLLABLE_WORDS[luisterState.syllableIndex % SYLLABLE_WORDS.length];
+      luisterState.tappedSyllables = 0;
+      renderKlankgroepenUI(item);
+      speakDutch(`Verdeel het woord ${item.word} in klankgroepen. Tik voor elke klankgroep op de trommel!`);
+    }
+
+    function renderKlankgroepenUI(item) {
+      const area = document.getElementById('luister-game-area');
+      area.innerHTML = `
+        <div class="text-center">
+          <p class="text-sm font-semibold text-amber-700 mb-3">OP.STAP 1.2.GK2.4 • Woorden in klankgroepen verdelen</p>
+
+          <button onclick="speakDutch('${item.word}')"
+            class="bouncy-btn inline-flex flex-col items-center bg-sky-100 px-8 py-4 rounded-3xl border-4 border-sky-300 mb-6">
+            <span class="text-7xl mb-1">${item.emoji}</span>
+            <span class="text-3xl font-bold text-sky-950">${item.word}</span>
+          </button>
+
+          <!-- Visual Syllable Circles -->
+          <div class="flex justify-center gap-4 mb-6">
+            ${item.parts.map((part, i) => `
+              <div class="w-24 h-20 rounded-2xl border-4 flex items-center justify-center text-2xl font-bold transition-all
+                ${i < luisterState.tappedSyllables ? 'bg-emerald-400 border-emerald-600 text-white scale-105 shadow-md' : 'bg-slate-100 border-slate-300 text-slate-300'}">
+                ${i < luisterState.tappedSyllables ? part : '?'}
+              </div>
+            `).join('')}
+          </div>
+
+          <button onclick="tapSyllableDrum()"
+            class="bouncy-btn mx-auto w-40 h-40 rounded-full bg-gradient-to-b from-rose-400 to-rose-600 text-white shadow-xl border-b-8 border-rose-800 flex flex-col items-center justify-center">
+            <span class="text-6xl">🥁</span>
+            <span class="text-lg font-bold mt-1">Tik!</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function tapSyllableDrum() {
+      const item = SYLLABLE_WORDS[luisterState.syllableIndex % SYLLABLE_WORDS.length];
+      if (luisterState.tappedSyllables < item.parts.length) {
+        const partText = item.parts[luisterState.tappedSyllables];
+        SOUND_ITEMS[2].play(); // Drum sound
+        speakDutch(partText, 0.95);
+        luisterState.tappedSyllables += 1;
+        renderKlankgroepenUI(item);
+
+        if (luisterState.tappedSyllables === item.parts.length) {
+          setTimeout(() => {
+            luisterState.syllableIndex += 1;
+            awardStar('1.2.GK2.3-4', `Knap! ${item.parts.join(' - ')} heeft ${item.parts.length} klankgroepen!`);
+            setTimeout(initKlankgroepen, 500);
+          }, 750);
+        }
+      }
+    }
+
+    /* ==========================================================================
+       7. SPEELHOEK 2: DE LETTER- & WOORDFABRIEK
+       OP.STAP 1.2.GK2.8, 1.2.GK2.9, 1.2.GK2.11, 1.5.GK2.6
+       ========================================================================== */
+    let fabriekState = {
+      mode: 'letters', // 'letters' | 'lengte'
+      pool: [],
+      foundCount: 0,
+      targetTotal: 4,
+      lengthIndex: 0
+    };
+
+    const WORD_LENGTH_PAIRS = [
+      { short: { word: 'Koe', emoji: '🐄' }, long: { word: 'Lieveheersbeestje', emoji: '🐞' }, askLong: true },
+      { short: { word: 'Vis', emoji: '🐠' }, long: { word: 'Sinaasappel', emoji: '🍊' }, askLong: false },
+      { short: { word: 'Bus', emoji: '🚌' }, long: { word: 'Brandweerwagen', emoji: '🚒' }, askLong: true },
+      { short: { word: 'Maan', emoji: '🌙' }, long: { word: 'Vliegtuig', emoji: '✈️' }, askLong: false }
+    ];
+
+    function renderLetterFabriek() {
+      const container = document.getElementById('app-container');
+      container.innerHTML = `
+        <div class="w-full pop-in bg-white/95 rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-sky-300">
+          <div class="flex flex-wrap justify-center gap-3 mb-6">
+            <button onclick="switchFabriekMode('letters')" id="tab-fab-letters"
+              class="bouncy-btn px-5 py-3 rounded-2xl font-bold text-lg flex items-center gap-2 border-b-4">
+              🎣 Letterjacht
+            </button>
+            <button onclick="switchFabriekMode('lengte')" id="tab-fab-lengte"
+              class="bouncy-btn px-5 py-3 rounded-2xl font-bold text-lg flex items-center gap-2 border-b-4">
+              📏 Kort of lang woord?
+            </button>
+          </div>
+          <div id="fabriek-game-area"></div>
+        </div>
+      `;
+      switchFabriekMode('letters');
+    }
+
+    function switchFabriekMode(mode) {
+      fabriekState.mode = mode;
+      ['letters', 'lengte'].forEach(m => {
+        const btn = document.getElementById(`tab-fab-${m}`);
+        btn.className = m === mode
+          ? 'bouncy-btn px-5 py-3 rounded-2xl font-bold text-lg flex items-center gap-2 bg-sky-500 text-white border-b-4 border-sky-700 shadow-md'
+          : 'bouncy-btn px-5 py-3 rounded-2xl font-bold text-lg flex items-center gap-2 bg-slate-100 text-slate-600 border-b-4 border-slate-300';
+      });
+      if (mode === 'letters') initLetterJacht();
+      if (mode === 'lengte') initWoordLengte();
+    }
+
+    function initLetterJacht() {
+      const child = getActiveChild();
+      // Level 1: single letters vs numbers; Level 2/3: includes double vowels (aa, oo, oe) & symbols
+      const letters = child && child.level === 1
+        ? [{ char: 'm', sound: 'mmm' }, { char: 's', sound: 'sss' }, { char: 'r', sound: 'rrr' }, { char: 'p', sound: 'p' }]
+        : [{ char: 'aa', sound: 'aa' }, { char: 'oo', sound: 'oo' }, { char: 'oe', sound: 'oe' }, { char: 'm', sound: 'mmm' }];
+
+      const nonLetters = [{ char: '5', sound: 'cijfer vijf' }, { char: '€', sound: 'euroteken' }, { char: '3', sound: 'cijfer drie' }, { char: '★', sound: 'sterretje' }];
+
+      fabriekState.pool = [
+        ...letters.map((l, i) => ({ id: `L${i}`, ...l, isLetter: true, caught: false })),
+        ...nonLetters.map((n, i) => ({ id: `N${i}`, ...n, isLetter: false, caught: false }))
+      ].sort(() => Math.random() - 0.5);
+
+      fabriekState.foundCount = 0;
+      fabriekState.targetTotal = letters.length;
+
+      renderLetterJachtUI();
+      speakDutch('Vis alleen de echte letters uit de vijver! Cijfers en tekens mogen blijven zwemmen.');
+    }
+
+    function renderLetterJachtUI() {
+      const area = document.getElementById('fabriek-game-area');
+      area.innerHTML = `
+        <div class="text-center">
+          <p class="text-sm font-semibold text-sky-700 mb-2">OP.STAP 1.2.GK2.8 & 1.2.GK2.11 • Letters onderscheiden & klanktekenkoppeling</p>
+          <p class="text-xl font-bold text-slate-800 mb-4">Tik op de <span class="text-sky-600 underline">letters</span> (${fabriekState.foundCount} / ${fabriekState.targetTotal})</p>
+
+          <div class="bg-gradient-to-b from-cyan-100 to-sky-300 rounded-3xl p-5 border-4 border-sky-400 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto shadow-inner">
+            ${fabriekState.pool.map(item => `
+              <button onclick="catchPondItem('${item.id}')" ${item.caught ? 'disabled' : ''}
+                class="bouncy-btn h-28 rounded-3xl text-5xl font-bold flex items-center justify-center shadow-md border-b-4 transition-all
+                ${item.caught
+                  ? 'bg-emerald-400 text-white border-emerald-600 scale-95 opacity-80'
+                  : 'bg-white hover:bg-amber-50 text-slate-800 border-sky-200'}">
+                ${item.caught ? '✅ ' + item.char : item.char}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function catchPondItem(id) {
+      const item = fabriekState.pool.find(p => p.id === id);
+      if (!item || item.caught) return;
+
+      if (item.isLetter) {
+        item.caught = true;
+        fabriekState.foundCount += 1;
+        playTone(660, 'sine', 0.2);
+        speakDutch(`Goed! De letter ${item.sound}.`);
+        renderLetterJachtUI();
+
+        if (fabriekState.foundCount === fabriekState.targetTotal) {
+          setTimeout(() => {
+            awardStar('1.2.GK2.8-11', 'Super! Je hebt alle letters gevangen!');
+            setTimeout(initLetterJacht, 500);
+          }, 700);
+        }
+      } else {
+        playGentleTryAgain();
+        speakDutch(`Dat is geen letter, dat is het ${item.sound}. Zoek een echte letter!`);
+      }
+    }
+
+    function initWoordLengte() {
+      const pair = WORD_LENGTH_PAIRS[fabriekState.lengthIndex % WORD_LENGTH_PAIRS.length];
+      const questionText = pair.askLong
+        ? 'Welk woord klinkt het LANGST?'
+        : 'Welk woord klinkt het KORTST?';
+
+      const cards = [
+        { ...pair.short, isLong: false },
+        { ...pair.long, isLong: true }
+      ].sort(() => Math.random() - 0.5);
+
+      const area = document.getElementById('fabriek-game-area');
+      area.innerHTML = `
+        <div class="text-center">
+          <p class="text-sm font-semibold text-sky-700 mb-2">OP.STAP 1.5.GK2.6 • Lange en korte woorden vergelijken</p>
+          <h3 class="text-2xl font-bold text-slate-800 mb-6">${questionText}</h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-2xl mx-auto">
+            ${cards.map(c => `
+              <div class="bg-slate-50 rounded-3xl p-5 border-4 border-slate-200 flex flex-col items-center gap-3 shadow-md">
+                <button onclick="speakDutch('${c.word}', 0.85)"
+                  class="bouncy-btn px-4 py-2 rounded-full bg-amber-300 text-amber-950 font-bold text-base flex items-center gap-2">
+                  🔊 Luister eerst
+                </button>
+                <div class="text-7xl my-2">${c.emoji}</div>
+                <button onclick="checkWordLength(${c.isLong}, ${pair.askLong}, '${c.word}')"
+                  class="bouncy-btn w-full py-4 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white text-2xl font-bold border-b-4 border-sky-700">
+                  Kies dit woord!
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      speakDutch(`Luister eerst naar beide woorden. ${questionText}`);
+    }
+
+    function checkWordLength(isLong, askLong, word) {
+      if (isLong === askLong) {
+        fabriekState.lengthIndex += 1;
+        awardStar('1.5.GK2.6-7', `Heel goed! ${word} is helemaal juist!`);
+        setTimeout(initWoordLengte, 500);
+      } else {
+        playGentleTryAgain();
+        speakDutch(`Luister nog eens hoe lang ${word} duurt als je het zegt. Probeer het andere woord!`);
+      }
+    }
+
+    /* ==========================================================================
+       8. SPEELHOEK 3: DE BOEKENHOEK (PRENTENBOEK, VOLGORDE & MICROFOON)
+       OP.STAP 1.2.GK2.16, 1.2.GK2.19, 1.2.GK2.20, 1.6.GK2.2, 1.6.GK2.6
+       ========================================================================== */
+    let boekenState = {
+      step: 'kaft', // 'kaft' | 'volgorde' | 'vertel'
+      selectedOrder: [],
+      isRecording: false,
+      mediaRecorder: null,
+      audioChunks: [],
+      lastRecordingUrl: null
+    };
+
+    const STORY_CARDS = [
+      { id: 's1', order: 1, emoji: '🌱', label: 'Eerst: Zaadje planten', text: 'Eerst stopt Beer een zaadje in de aarde.' },
+      { id: 's2', order: 2, emoji: '🚿', label: 'Dan: Water geven', text: 'Dan geeft Beer het plantje water met de gieter.' },
+      { id: 's3', order: 3, emoji: '🌻', label: 'Daarna: Grote bloem!', text: 'Daarna groeit er een prachtige gele bloem!' }
+    ];
+
+    function renderBoekenhoek() {
+      boekenState.step = 'kaft';
+      boekenState.selectedOrder = [];
+      renderBoekenUI();
+      speakDutch('Welkom in de boekenhoek! Tik op de titel van het prentenboek om het open te doen.');
+    }
+
+    function renderBoekenUI() {
+      const container = document.getElementById('app-container');
+
+      if (boekenState.step === 'kaft') {
+        container.innerHTML = `
+          <div class="w-full pop-in bg-white/95 rounded-3xl p-6 shadow-xl border-4 border-emerald-300 text-center">
+            <p class="text-sm font-semibold text-emerald-700 mb-3">OP.STAP 1.6.GK2.2 & 1.2.GK2.20 • Kaft, titel en onderscheid tekst & beeld</p>
+
+            <!-- Interactive Picture Book Cover -->
+            <div class="max-w-md mx-auto bg-gradient-to-br from-emerald-500 to-teal-700 rounded-r-3xl rounded-l-lg p-6 shadow-2xl border-l-8 border-emerald-900 text-white">
+              <button onclick="tapBookTitle()"
+                class="bouncy-btn w-full bg-amber-300 hover:bg-amber-200 text-amber-950 rounded-2xl py-4 px-5 mb-5 border-b-4 border-amber-600 shadow-lg">
+                <span class="text-xs uppercase tracking-widest block font-bold text-amber-800">De Titel</span>
+                <span class="text-2xl sm:text-3xl font-bold">De Bloem van Beer</span>
+              </button>
+
+              <div onclick="speakDutch('Dit is de grote prent op de kaft. Tik bovenaan op de titel om het boek te openen!')"
+                class="bg-white/20 rounded-2xl p-6 cursor-pointer hover:bg-white/30 transition">
+                <div class="text-7xl mb-2">🐻🌻</div>
+                <p class="text-sm font-medium text-emerald-100">De Kaft (Prent)</p>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (boekenState.step === 'volgorde') {
+        const shuffled = [...STORY_CARDS].sort((a, b) => a.id.localeCompare(b.id));
+        const randomized = [STORY_CARDS[2], STORY_CARDS[0], STORY_CARDS[1]];
+
+        container.innerHTML = `
+          <div class="w-full pop-in bg-white/95 rounded-3xl p-6 shadow-xl border-4 border-emerald-300 text-center">
+            <p class="text-sm font-semibold text-emerald-700 mb-2">OP.STAP 1.2.GK2.16 • Gebeurtenissen in volgorde zetten (Eerst - Dan - Daarna)</p>
+            <h3 class="text-2xl font-bold text-slate-800 mb-5">Wat gebeurt er eerst, dan en daarna? Tik op de prenten!</h3>
+
+            <!-- Slots 1, 2, 3 -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-3xl mx-auto mb-6">
+              ${[0, 1, 2].map(idx => {
+                const item = boekenState.selectedOrder[idx];
+                const stepNames = ['1. Eerst', '2. Dan', '3. Daarna'];
+                return `
+                  <div class="rounded-2xl p-4 border-4 ${item ? 'border-emerald-500 bg-emerald-50' : 'border-dashed border-slate-300 bg-slate-50'} flex flex-col items-center justify-center min-h-[150px]">
+                    <span class="text-xs font-bold uppercase text-slate-500 mb-2">${stepNames[idx]}</span>
+                    ${item ? `<span class="text-5xl mb-1">${item.emoji}</span><span class="text-sm font-bold text-emerald-900">${item.label}</span>` : `<span class="text-4xl text-slate-300">?</span>`}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Choices -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto">
+              ${randomized.map(card => {
+                const alreadyPicked = boekenState.selectedOrder.some(s => s.id === card.id);
+                return `
+                  <button onclick="pickStoryCard('${card.id}')" ${alreadyPicked ? 'disabled' : ''}
+                    class="bouncy-btn rounded-2xl p-4 border-4 flex flex-col items-center shadow-md
+                    ${alreadyPicked ? 'opacity-40 bg-slate-100 border-slate-200' : 'bg-white hover:bg-amber-50 border-amber-300'}">
+                    <span class="text-6xl mb-2">${card.emoji}</span>
+                    <span class="text-base font-bold text-slate-700">${card.text}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (boekenState.step === 'vertel') {
+        container.innerHTML = `
+          <div class="w-full pop-in bg-white/95 rounded-3xl p-6 shadow-xl border-4 border-emerald-300 text-center">
+            <p class="text-sm font-semibold text-emerald-700 mb-2">OP.STAP 1.6.GK2.6 & 1.4.GK2.7 • Verhaal navertellen met de microfoon</p>
+            <h3 class="text-2xl font-bold text-slate-800 mb-4">Vertel jij het verhaal na in de microfoon?</h3>
+
+            <div class="flex justify-center gap-4 text-5xl mb-6 bg-emerald-50 py-4 rounded-2xl max-w-xl mx-auto border-2 border-emerald-200">
+              <span>🌱</span><span>➡️</span><span>🚿</span><span>➡️</span><span>🌻</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
+              <button onclick="toggleStoryRecording()"
+                class="bouncy-btn px-8 py-5 rounded-3xl font-bold text-2xl text-white shadow-lg border-b-4 flex items-center gap-3
+                ${boekenState.isRecording ? 'bg-rose-600 border-rose-800 animate-pulse' : 'bg-rose-500 hover:bg-rose-400 border-rose-700'}">
+                <span class="text-3xl">🎙️</span>
+                <span>${boekenState.isRecording ? 'Stop opname' : 'Start vertellen!'}</span>
+              </button>
+
+              ${boekenState.lastRecordingUrl ? `
+                <button onclick="playRecordedStory()"
+                  class="bouncy-btn px-6 py-5 rounded-3xl bg-sky-500 hover:bg-sky-400 text-white font-bold text-xl shadow-lg border-b-4 border-sky-700 flex items-center gap-2">
+                  <span>▶️</span>
+                  <span>Luister terug</span>
+                </button>
+              ` : ''}
+            </div>
+
+            <button onclick="finishStoryRetell()"
+              class="bouncy-btn px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xl border-b-4 border-emerald-700 shadow-md">
+              Klaar met vertellen! ⭐
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function tapBookTitle() {
+      playTone(587.33, 'triangle', 0.25);
+      boekenState.step = 'volgorde';
+      renderBoekenUI();
+      speakDutch('Goed zo, dat was de titel! Zet nu de drie prenten van het verhaal in de juiste volgorde: eerst, dan en daarna.');
+    }
+
+    function pickStoryCard(cardId) {
+      const card = STORY_CARDS.find(c => c.id === cardId);
+      if (!card) return;
+      speakDutch(card.text);
+      boekenState.selectedOrder.push(card);
+      renderBoekenUI();
+
+      if (boekenState.selectedOrder.length === 3) {
+        setTimeout(() => {
+          const isOrderRight = boekenState.selectedOrder[0].order === 1 &&
+                               boekenState.selectedOrder[1].order === 2 &&
+                               boekenState.selectedOrder[2].order === 3;
+          if (isOrderRight) {
+            playSuccessChime();
+            boekenState.step = 'vertel';
+            renderBoekenUI();
+            speakDutch('Prachtig! Het verhaal staat in de goede volgorde. Druk op de rode microfoon om het verhaal zelf na te vertellen!');
+          } else {
+            playGentleTryAgain();
+            speakDutch('Kijk nog eens goed: wat doet Beer helemaal eerst? Probeer opnieuw!');
+            boekenState.selectedOrder = [];
+            renderBoekenUI();
+          }
+        }, 1200);
+      }
+    }
+
+    async function toggleStoryRecording() {
+      if (boekenState.isRecording) {
+        if (boekenState.mediaRecorder && boekenState.mediaRecorder.state !== 'inactive') {
+          boekenState.mediaRecorder.stop();
+        }
+        boekenState.isRecording = false;
+        renderBoekenUI();
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        activeMediaStream = stream;
+        boekenState.audioChunks = [];
+        const recorder = new MediaRecorder(stream);
+        boekenState.mediaRecorder = recorder;
+
+        recorder.ondataavailable = e => {
+          if (e.data.size > 0) boekenState.audioChunks.push(e.data);
+        };
+
+        recorder.onstop = () => {
+          const blob = new Blob(boekenState.audioChunks, { type: 'audio/webm' });
+          const url = URL.createObjectURL(blob);
+          boekenState.lastRecordingUrl = url;
+          const child = getActiveChild();
+          appState.recordings.unshift({
+            id: Date.now(),
+            childId: child ? child.id : 'unknown',
+            symbol: child ? child.symbol : '🙂',
+            symbolName: child ? child.symbolName : 'Kleuter',
+            corner: 'De Boekenhoek (Verhaal navertellen)',
+            audioUrl: url,
+            timestamp: new Date().toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' })
+          });
+          stopActiveMedia();
+          renderBoekenUI();
+        };
+
+        recorder.start();
+        boekenState.isRecording = true;
+        renderBoekenUI();
+      } catch (err) {
+        // Fallback if browser blocks mic or no mic present
+        speakDutch('Ik luister mee! Vertel maar hoe het verhaal gaat en druk daarna op klaar.');
+      }
+    }
+
+    function playRecordedStory() {
+      if (boekenState.lastRecordingUrl) {
+        const audio = new Audio(boekenState.lastRecordingUrl);
+        audio.play();
+      }
+    }
+
+    function finishStoryRetell() {
+      if (boekenState.isRecording) toggleStoryRecording();
+      awardStar('1.6.GK2.6-8', 'Wat een mooie verteller ben jij! Je verdient een ster!');
+      setTimeout(renderBoekenhoek, 600);
+    }
+
+    /* ==========================================================================
+       9. SPEELHOEK 4: HET TEKEN- & SCHRIJFATELIER
+       OP.STAP 1.3.GK2.3, 1.3.GK2.4, 1.3.GK2.5, 1.3.GK2.6, 1.3.GK2.12
+       ========================================================================== */
+    let tekenState = {
+      patternIndex: 0,
+      color: '#EC4899',
+      isDrawing: false
+    };
+
+    const TRACE_PATTERNS = [
+      { name: 'Van links naar rechts', goal: 'OP.STAP 1.3.GK2.3', type: 'line' },
+      { name: 'Schuine golven', goal: 'OP.STAP 1.3.GK2.4', type: 'zigzag' },
+      { name: 'Een mooie cirkel', goal: 'OP.STAP 1.3.GK2.5', type: 'circle' },
+      { name: 'Een vierhoek met hoeken', goal: 'OP.STAP 1.3.GK2.6', type: 'square' },
+      { name: 'Vrije schatkaart / boodschap', goal: 'OP.STAP 1.3.GK2.12', type: 'free' }
+    ];
+
+    function renderTekenAtelier() {
+      const container = document.getElementById('app-container');
+      const pattern = TRACE_PATTERNS[tekenState.patternIndex % TRACE_PATTERNS.length];
+
+      container.innerHTML = `
+        <div class="w-full pop-in bg-white/95 rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-pink-300 text-center">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="text-sm font-bold text-pink-700">${pattern.goal} • ${pattern.name}</span>
+            <div class="flex gap-2">
+              <button onclick="clearDrawingCanvas()" class="bouncy-btn px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-700 border-b-2 border-slate-300">🗑️ Wissen</button>
+              <button onclick="nextDrawingPattern()" class="bouncy-btn px-4 py-2 rounded-xl bg-amber-400 font-bold text-amber-950 border-b-2 border-amber-600">➡️ Volgende vorm</button>
+            </div>
+          </div>
+
+          <!-- Color Picker -->
+          <div class="flex justify-center gap-3 mb-3">
+            ${['#EC4899', '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6'].map(col => `
+              <button onclick="setDrawColor('${col}')"
+                style="background-color: ${col}"
+                class="bouncy-btn w-11 h-11 rounded-full border-4 ${tekenState.color === col ? 'border-slate-800 scale-110' : 'border-white'} shadow-md">
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Responsive Drawing Canvas -->
+          <div class="relative w-full h-64 sm:h-80 bg-amber-50/60 rounded-3xl border-4 border-dashed border-pink-300 overflow-hidden mb-4">
+            <canvas id="draw-canvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <button onclick="completeDrawingTask()"
+            class="bouncy-btn px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white text-xl font-bold border-b-4 border-emerald-700 shadow-lg">
+            Klaar met tekenen! ⭐
+          </button>
+        </div>
+      `;
+
+      setTimeout(setupCanvas, 50);
+      speakDutch(`Teken met je vinger over de stippellijn: ${pattern.name}. Start bij de groene stip!`);
+    }
+
+    function setupCanvas() {
+      const canvas = document.getElementById('draw-canvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+
+      const ctx = canvas.getContext('2d');
+      drawGuidePattern(ctx, canvas.width, canvas.height);
+
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - r.left, y: clientY - r.top };
+      };
+
+      const startDraw = (e) => {
+        e.preventDefault();
+        tekenState.isDrawing = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      };
+
+      const moveDraw = (e) => {
+        if (!tekenState.isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        ctx.lineWidth = 12;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = tekenState.color;
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      };
+
+      const endDraw = () => {
+        tekenState.isDrawing = false;
+      };
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      canvas.addEventListener('touchend', endDraw);
+    }
+
+    function drawGuidePattern(ctx, w, h) {
+      const pattern = TRACE_PATTERNS[tekenState.patternIndex % TRACE_PATTERNS.length];
+      ctx.save();
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 8;
+      ctx.setLineDash([14, 14]);
+
+      const padX = w * 0.15;
+      const padY = h * 0.22;
+
+      if (pattern.type === 'line') {
+        ctx.beginPath();
+        ctx.moveTo(padX, h / 2);
+        ctx.lineTo(w - padX, h / 2);
+        ctx.stroke();
+        drawStartDot(ctx, padX, h / 2);
+      } else if (pattern.type === 'zigzag') {
+        ctx.beginPath();
+        ctx.moveTo(padX, h * 0.7);
+        ctx.lineTo(w * 0.35, h * 0.3);
+        ctx.lineTo(w * 0.5, h * 0.7);
+        ctx.lineTo(w * 0.65, h * 0.3);
+        ctx.lineTo(w - padX, h * 0.7);
+        ctx.stroke();
+        drawStartDot(ctx, padX, h * 0.7);
+      } else if (pattern.type === 'circle') {
+        const radius = Math.min(w, h) * 0.32;
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2, radius, 0, Math.PI * 2);
+        ctx.stroke();
+        drawStartDot(ctx, w / 2, h / 2 - radius);
+      } else if (pattern.type === 'square') {
+        const size = Math.min(w, h) * 0.58;
+        ctx.strokeRect((w - size) / 2, (h - size) / 2, size, size);
+        drawStartDot(ctx, (w - size) / 2, (h - size) / 2);
+      } else {
+        // Free treasure map prompt
+        ctx.font = 'bold 20px Fredoka';
+        ctx.fillStyle = '#94A3B8';
+        ctx.textAlign = 'center';
+        ctx.fillText('Teken een schatkaart met een ❌ en pijlen ➡️!', w / 2, 36);
+      }
+      ctx.restore();
+    }
+
+    function drawStartDot(ctx, x, y) {
+      ctx.save();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#10B981';
+      ctx.beginPath();
+      ctx.arc(x, y, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 14px Fredoka';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('▶', x + 1, y);
+      ctx.restore();
+    }
+
+    function setDrawColor(col) {
+      tekenState.color = col;
+      // Highlight active button without wiping canvas
+      renderTekenAtelier();
+    }
+
+    function clearDrawingCanvas() {
+      setupCanvas();
+    }
+
+    function nextDrawingPattern() {
+      tekenState.patternIndex += 1;
+      renderTekenAtelier();
+    }
+
+    function completeDrawingTask() {
+      awardStar('1.3.GK2.3-12', 'Prachtig getekend! Wat een mooie lijnen!');
+      tekenState.patternIndex += 1;
+      setTimeout(renderTekenAtelier, 500);
+    }
+
+    /* ==========================================================================
+       10. SPEELHOEK 5: DE PRAAT- & SPIEGELHOEK (CAMERA MONDBEELD)
+       OP.STAP 1.2.GK2.5, 1.4.GK2.2, 1.4.GK2.5
+       ========================================================================== */
+    let spiegelState = {
+      soundIdx: 0,
+      cameraReady: false
+    };
+
+    const MOUTH_SOUNDS = [
+      {
+        phoneme: '/oe/',
+        display: 'oe (zoals in uil)',
+        cue: 'Maak je lippen helemaal rond als een rondje: oeeee!',
+        mouthEmoji: '😗',
+        lipShape: 'Ronde tuitlippen'
+      },
+      {
+        phoneme: '/m/',
+        display: 'm (zoals in maan)',
+        cue: 'Doe je lippen stevig op elkaar en brom: mmmmm!',
+        mouthEmoji: '😐',
+        lipShape: 'Lippen dicht op elkaar'
+      },
+      {
+        phoneme: '/f/',
+        display: 'f (zoals in fiets)',
+        cue: 'Zet je boventanden zachtjes op je onderlip en blaas: fffff!',
+        mouthEmoji: '😬',
+        lipShape: 'Tanden op onderlip'
+      }
+    ];
+
+    function renderSpiegelHoek() {
+      const container = document.getElementById('app-container');
+      const item = MOUTH_SOUNDS[spiegelState.soundIdx % MOUTH_SOUNDS.length];
+
+      container.innerHTML = `
+        <div class="w-full pop-in bg-white/95 rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-purple-300 text-center">
+          <p class="text-sm font-semibold text-purple-700 mb-2">OP.STAP 1.2.GK2.5 & 1.4.GK2.5 • Klanken herhalen met mondbeeld</p>
+          <h3 class="text-2xl font-bold text-slate-800 mb-4">Kijk in de spiegel en doe de klank na: <span class="text-purple-600">${item.display}</span></h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto mb-6">
+            <!-- Left: Illustrated Mouth Guide -->
+            <div class="bg-purple-50 rounded-3xl p-6 border-4 border-purple-200 flex flex-col items-center justify-center">
+              <span class="text-xs uppercase font-bold tracking-wider text-purple-600 mb-2">Voorbeeld</span>
+              <div class="text-8xl mb-3">${item.mouthEmoji}</div>
+              <p class="text-xl font-bold text-purple-950 mb-1">${item.lipShape}</p>
+              <p class="text-base text-slate-600 mb-4">${item.cue}</p>
+              <button onclick="speakDutch('${item.cue}', 0.88)"
+                class="bouncy-btn px-5 py-3 rounded-2xl bg-amber-400 text-amber-950 font-bold text-lg border-b-4 border-amber-600">
+                🔊 Hoor de klank
+              </button>
+            </div>
+
+            <!-- Right: Live iPad Selfie Camera Mirror -->
+            <div class="bg-slate-900 rounded-3xl overflow-hidden border-4 border-purple-400 relative min-h-[250px] flex flex-col items-center justify-center">
+              <video id="mirror-video" autoplay playsinline muted class="mirror-video w-full h-full object-cover hidden"></video>
+              <div id="mirror-fallback" class="p-6 text-white flex flex-col items-center">
+                <span class="text-6xl mb-2">🪞</span>
+                <p class="font-bold text-lg">Jouw Spiegel</p>
+                <p class="text-xs text-slate-300 mt-1">Geef toestemming voor de camera om jezelf te zien!</p>
+              </div>
+              <span class="absolute top-3 left-3 bg-black/50 text-white text-xs px-3 py-1 rounded-full font-bold">📷 Spiegel-camera</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-4">
+            <button onclick="nextMouthSound()"
+              class="bouncy-btn px-6 py-4 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-lg border-b-4 border-slate-400">
+              🔄 Andere klank
+            </button>
+            <button onclick="completeMirrorSound()"
+              class="bouncy-btn px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xl border-b-4 border-emerald-700 shadow-lg">
+              Ik heb het nagezegd! ⭐
+            </button>
+          </div>
+        </div>
+      `;
+
+      startMirrorCamera();
+      speakDutch(item.cue, 0.88);
+    }
+
+    async function startMirrorCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        activeMediaStream = stream;
+        const videoEl = document.getElementById('mirror-video');
+        const fallbackEl = document.getElementById('mirror-fallback');
+        if (videoEl) {
+          videoEl.srcObject = stream;
+          videoEl.classList.remove('hidden');
+          if (fallbackEl) fallbackEl.classList.add('hidden');
+        }
+      } catch (err) {
+        // Fallback stays visible cleanly
+      }
+    }
+
+    function nextMouthSound() {
+      spiegelState.soundIdx += 1;
+      renderSpiegelHoek();
+    }
+
+    function completeMirrorSound() {
+      awardStar('1.2.GK2.5 / 1.4', 'Super duidelijk uitgesproken! Je verdient een ster!');
+      spiegelState.soundIdx += 1;
+      setTimeout(renderSpiegelHoek, 500);
+    }
+
+    /* ==========================================================================
+       11. SCREEN 3: LEERKRACHTENDASHBOARD (DIFFERENTIATIE & KLASSYMBOLEN)
+       ========================================================================== */
+    let enteredPin = '';
+
+    function openTeacherGate() {
+      enteredPin = '';
+      updatePinDisplay();
+      document.getElementById('pin-error').classList.add('hidden');
+      document.getElementById('pin-modal').classList.remove('hidden');
+    }
+
+    function closePinModal() {
+      document.getElementById('pin-modal').classList.add('hidden');
+    }
+
+    function enterPinDigit(digit) {
+      if (enteredPin.length < 4) {
+        enteredPin += digit;
+        updatePinDisplay();
+      }
+      if (enteredPin.length === 4) {
+        if (enteredPin === '1234') {
+          closePinModal();
+          navigateTo('teacher');
+        } else {
+          document.getElementById('pin-error').classList.remove('hidden');
+          enteredPin = '';
+          setTimeout(updatePinDisplay, 300);
+        }
+      }
+    }
+
+    function clearPin() {
+      enteredPin = '';
+      updatePinDisplay();
+    }
+
+    function updatePinDisplay() {
+      const display = document.getElementById('pin-display');
+      display.textContent = enteredPin.padEnd(4, '•');
+    }
+
+    function renderTeacherDashboard() {
+      const container = document.getElementById('app-container');
+
+      container.innerHTML = `
+        <div class="w-full pop-in bg-white rounded-3xl p-5 sm:p-8 shadow-xl border-4 border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b-2 border-slate-100">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-bold" style="color:var(--sr-navy)">Leerkrachtendashboard • 2de Kleuter</h2>
+              <p class="text-slate-500 text-sm">Sint-Rembert • Beheer klassymbolen, differentiatieniveaus (Ster 1-3) en bekijk OP.STAP-doelen.</p>
+            </div>
+            <button onclick="navigateTo('login')"
+              class="bouncy-btn px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-md">
+              ⬅️ Terug naar kleuterscherm
+            </button>
+          </div>
+
+          <!-- Klassymbolen beheren -->
+          <div class="flex flex-wrap items-center justify-between gap-4 bg-sky-50 p-4 rounded-2xl border border-sky-200 mb-6">
+            <p class="font-semibold text-slate-700 text-sm">🔒 Privacy: er worden geen namen van kleuters bewaard of getoond – enkel klassymbolen.</p>
+
+            <button onclick="addNewChildSymbol()"
+              class="bouncy-btn px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold shadow-sm">
+              ➕ Nieuw klassymbool toevoegen
+            </button>
+          </div>
+
+          <!-- Class Symbols & Differentiation Table -->
+          <h3 class="text-xl font-bold text-slate-800 mb-3">1. Klassymbolen & Differentiatie per kleuter</h3>
+          <div class="overflow-x-auto mb-8 rounded-2xl border border-slate-200">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-slate-100 text-slate-600 text-sm uppercase">
+                <tr>
+                  <th class="p-3">Symbool</th>
+                  <th class="p-3">Naam symbool</th>
+                  <th class="p-3">Differentiatieniveau</th>
+                  <th class="p-3">Sterren</th>
+                  <th class="p-3 text-right">Actie</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${appState.children.map(child => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-3">
+                      <select onchange="updateChildField('${child.id}', 'symbol', this.value)"
+                        class="text-3xl bg-amber-50 border border-amber-200 rounded-xl p-1">
+                        ${EMOJI_PRESETS.map(em => `<option value="${em}" ${em === child.symbol ? 'selected' : ''}>${em}</option>`).join('')}
+                      </select>
+                    </td>
+                    <td class="p-3">
+                      <input type="text" value="${child.symbolName}" onchange="updateChildField('${child.id}', 'symbolName', this.value)"
+                        class="border border-slate-300 rounded-xl px-3 py-1.5 font-semibold w-32" />
+                    </td>
+                    <td class="p-3">
+                      <select onchange="updateChildField('${child.id}', 'level', parseInt(this.value))"
+                        class="border border-slate-300 rounded-xl px-3 py-1.5 font-semibold bg-white">
+                        <option value="1" ${child.level === 1 ? 'selected' : ''}>⭐ Ster 1: Ondersteuning</option>
+                        <option value="2" ${child.level === 2 ? 'selected' : ''}>⭐⭐ Ster 2: Basis GK2</option>
+                        <option value="3" ${child.level === 3 ? 'selected' : ''}>⭐⭐⭐ Ster 3: Uitdaging</option>
+                      </select>
+                    </td>
+                    <td class="p-3 font-bold text-amber-600">⭐ ${child.stars}</td>
+                    <td class="p-3 text-right">
+                      <button onclick="deleteChildSymbol('${child.id}')" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold hover:bg-rose-200">
+                        Verwijder
+                      </button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Audio Recordings Portfolio -->
+          <h3 class="text-xl font-bold text-slate-800 mb-3">2. Ingesproken verhalen (Microfoon-portfolio)</h3>
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 mb-8">
+            ${appState.recordings.length === 0
+              ? `<p class="text-slate-500 text-sm">Nog geen audio-opnames gemaakt in deze sessie. Laat een kleuter een verhaal inspreken in <strong>De Boekenhoek</strong>!</p>`
+              : `<div class="space-y-2">
+                  ${appState.recordings.map(rec => `
+                    <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-slate-200">
+                      <div>
+                        <span class="text-2xl mr-1">${rec.symbol}</span><span class="font-bold text-slate-800">${rec.symbolName}</span>
+                        <span class="text-xs text-slate-500 ml-2">${rec.corner} (${rec.timestamp})</span>
+                      </div>
+                      <audio controls src="${rec.audioUrl}" class="h-9"></audio>
+                    </div>
+                  `).join('')}
+                </div>`
+            }
+          </div>
+
+          <!-- OP.STAP Curriculum Matrix -->
+          <h3 class="text-xl font-bold text-slate-800 mb-3">3. Overzicht gekoppelde OP.STAP-doelen (2de kleuter)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${OPSTAP_GOALS_CATALOG.map(g => `
+              <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50 flex items-start gap-3">
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-bold text-xs whitespace-nowrap">${g.code}</span>
+                <div>
+                  <div class="font-bold text-slate-800 text-sm">${g.corner}</div>
+                  <div class="text-xs text-slate-600">${g.desc}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateChildField(id, field, value) {
+      const child = appState.children.find(c => c.id === id);
+      if (child) {
+        child[field] = value;
+        saveState();
+      }
+    }
+
+    function addNewChildSymbol() {
+      const newId = 'c_' + Date.now();
+      appState.children.push({
+        id: newId,
+        symbol: '🦁',
+        symbolName: 'Leeuw',
+        level: 2,
+        stars: 0,
+        progress: {}
+      });
+      saveState();
+      renderTeacherDashboard();
+    }
+
+    function deleteChildSymbol(id) {
+      if (appState.children.length <= 1) return;
+      appState.children = appState.children.filter(c => c.id !== id);
+      saveState();
+      renderTeacherDashboard();
+    }
+
+    /* ==========================================================================
+       12. INITIALIZATION
+       ========================================================================== */
+    window.onload = function () {
+      loadState();
+      saveState(); // schrijft de opgeschoonde gegevens (zonder namen) meteen weg
+      navigateTo('login');
+      // Preload speech voices
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+    };
+  </script>
+</body>
+</html>
