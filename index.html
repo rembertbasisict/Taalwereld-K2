@@ -470,41 +470,48 @@
       playTone(293.66, 'sine', 0.3, 0.18);
     }
 
-    // Distinct recognizable sounds for "Geluiden-trein" (OP.STAP 1.2.GK2.1 & 2.2)
+    // Korte, duidelijke "toet"-klank met een vlakke toon (voor toeter en sirene)
+    function playFlatTone(freq, type, start, duration, gainVal = 0.18) {
+      const ctx = getAudioContext();
+      const t0 = ctx.currentTime + start;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(gainVal, t0 + 0.02);
+      gain.gain.setValueAtTime(gainVal, t0 + duration - 0.05);
+      gain.gain.linearRampToValueAtTime(0.0001, t0 + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + duration + 0.02);
+    }
+
+    // Geluiden-trein (OP.STAP 1.2.GK2.1 & 2.2)
+    // Enkel geluiden die kleuters meteen herkennen en die heel verschillend klinken.
     const SOUND_ITEMS = [
       {
-        id: 'hond',
-        label: 'Hond',
-        emoji: '🐶',
+        id: 'ziekenwagen',
+        label: 'Ziekenwagen',
+        emoji: '🚑',
         play: () => {
-          // Two sharp barks ("Woef woef")
-          const ctx = getAudioContext();
-          [0, 0.32].forEach(offset => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(220, ctx.currentTime + offset);
-            osc.frequency.exponentialRampToValueAtTime(420, ctx.currentTime + offset + 0.08);
-            osc.frequency.exponentialRampToValueAtTime(160, ctx.currentTime + offset + 0.22);
-            gain.gain.setValueAtTime(0.28, ctx.currentTime + offset);
-            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + offset + 0.23);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(ctx.currentTime + offset);
-            osc.stop(ctx.currentTime + offset + 0.24);
+          // Taa-tuu, taa-tuu (twee tonen die elkaar afwisselen)
+          [0, 0.4, 0.8, 1.2].forEach((offset, i) => {
+            playFlatTone(i % 2 === 0 ? 660 : 880, 'triangle', offset, 0.38, 0.22);
           });
         }
       },
       {
-        id: 'fietsbel',
-        label: 'Fietsbel',
-        emoji: '🚲',
+        id: 'deurbel',
+        label: 'Deurbel',
+        emoji: '🔔',
         play: () => {
-          // Ring-ring high metallic bell
-          [0, 0.14, 0.28, 0.42].forEach(offset => {
-            playTone(1760, 'sine', 0.12, offset, 0.22);
-            playTone(2637, 'sine', 0.12, offset, 0.12);
-          });
+          // Ding... dong (hoog, dan laag, lang uitklinkend)
+          playTone(784, 'sine', 0.9, 0, 0.3);
+          playTone(1568, 'sine', 0.5, 0, 0.06);
+          playTone(622, 'sine', 1.1, 0.55, 0.3);
+          playTone(1244, 'sine', 0.6, 0.55, 0.06);
         }
       },
       {
@@ -512,15 +519,15 @@
         label: 'Trommel',
         emoji: '🥁',
         play: () => {
-          // Deep rhythmic drum beats
+          // Boem, boem, boem (diepe trommelslagen)
           const ctx = getAudioContext();
-          [0, 0.28, 0.52].forEach(offset => {
+          [0, 0.35, 0.7].forEach(offset => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.type = 'sine';
             osc.frequency.setValueAtTime(150, ctx.currentTime + offset);
             osc.frequency.exponentialRampToValueAtTime(48, ctx.currentTime + offset + 0.22);
-            gain.gain.setValueAtTime(0.45, ctx.currentTime + offset);
+            gain.gain.setValueAtTime(0.5, ctx.currentTime + offset);
             gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + offset + 0.24);
             osc.connect(gain);
             gain.connect(ctx.destination);
@@ -530,40 +537,34 @@
         }
       },
       {
-        id: 'vogeltje',
-        label: 'Vogel',
-        emoji: '🐦',
+        id: 'toeter',
+        label: 'Autotoeter',
+        emoji: '🚗',
         play: () => {
-          // High chirps
-          const ctx = getAudioContext();
-          [0, 0.25, 0.45].forEach(offset => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(1400, ctx.currentTime + offset);
-            osc.frequency.exponentialRampToValueAtTime(2400, ctx.currentTime + offset + 0.12);
-            gain.gain.setValueAtTime(0.2, ctx.currentTime + offset);
-            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + offset + 0.14);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(ctx.currentTime + offset);
-            osc.stop(ctx.currentTime + offset + 0.15);
+          // Toet-toet (twee korte toeters, twee tonen tegelijk)
+          [0, 0.45].forEach(offset => {
+            playFlatTone(392, 'square', offset, 0.3, 0.07);
+            playFlatTone(494, 'square', offset, 0.3, 0.07);
           });
         }
       },
       {
-        id: 'regen',
-        label: 'Regendruppels',
-        emoji: '🌧️',
+        id: 'fietsbel',
+        label: 'Fietsbel',
+        emoji: '🚲',
         play: () => {
-          // Plip-plop water droplets
-          const freqs = [880, 1174, 987, 1318, 1046];
-          freqs.forEach((f, idx) => {
-            playTone(f, 'sine', 0.12, idx * 0.14, 0.22);
+          // Tring-tring (snelle hoge belletjes)
+          [0, 0.1, 0.2, 0.55, 0.65, 0.75].forEach(offset => {
+            playTone(1760, 'sine', 0.12, offset, 0.22);
+            playTone(2637, 'sine', 0.12, offset, 0.12);
           });
         }
       }
     ];
+
+    function getSoundItem(id) {
+      return SOUND_ITEMS.find(s => s.id === id);
+    }
 
     /* ==========================================================================
        3. NAVIGATION & REWARD HELPERS
@@ -845,13 +846,16 @@
     // Mini-game A: Geluiden-trein (OP.STAP 1.2.GK2.1 & 1.2.GK2.2)
     function initGeluidenTrein() {
       const child = getActiveChild();
-      const count = child && child.level === 3 ? 3 : 2; // Differentiate: Level 1/2 = 2 sounds, Level 3 = 3 sounds
+      const level = child ? child.level : 2;
+      const count = level === 3 ? 3 : level === 1 ? 1 : 2; // Ster 1 = 1 geluid, Ster 2 = 2, Ster 3 = 3
       const shuffled = [...SOUND_ITEMS].sort(() => Math.random() - 0.5);
       luisterState.sequence = shuffled.slice(0, count);
       luisterState.userSequence = [];
 
       renderGeluidenTreinUI();
-      speakDutch(`Luister goed naar de ${count} geluiden. Tik op de grote gele knop om te luisteren!`);
+      speakDutch(count === 1
+        ? 'Welk geluid hoor je? Tik op de grote gele knop om te luisteren!'
+        : `Luister goed naar de ${count} geluiden. Tik op de grote gele knop om te luisteren!`);
     }
 
     function renderGeluidenTreinUI() {
@@ -861,12 +865,12 @@
 
       area.innerHTML = `
         <div class="text-center">
-          <p class="text-sm font-semibold text-amber-700 mb-2">OP.STAP 1.2.GK2.2 • Onthoud ${seq.length} geluiden in volgorde</p>
+          <p class="text-sm font-semibold text-amber-700 mb-2">${seq.length === 1 ? 'OP.STAP 1.2.GK2.1 • Welk geluid hoor je?' : `OP.STAP 1.2.GK2.2 • Onthoud ${seq.length} geluiden in volgorde`}</p>
 
           <button onclick="playTrainSequence()"
             class="bouncy-btn pulse-ring relative mx-auto mb-6 px-8 py-5 rounded-3xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-2xl shadow-lg border-b-4 border-amber-600 flex items-center gap-3">
             <span class="text-4xl">👂</span>
-            <span>Luister naar de geluiden!</span>
+            <span>${seq.length === 1 ? 'Luister naar het geluid!' : 'Luister naar de geluiden!'}</span>
           </button>
 
           <!-- Train Wagons -->
@@ -886,18 +890,45 @@
             }).join('')}
           </div>
 
-          <!-- Picture Choices -->
+          <!-- Picture Choices: met de muis erover = geluid horen, 🔊 = geluid horen op tablet, prent tikken = kiezen -->
+          <p class="text-base font-semibold text-slate-500 mb-3">Tik op 🔊 (of ga er met de muis over) om een geluid eerst te horen.</p>
           <div class="grid grid-cols-3 sm:grid-cols-5 gap-3 sm:gap-4 max-w-3xl mx-auto">
             ${SOUND_ITEMS.map(item => `
-              <button onclick="pickTrainSound('${item.id}')"
-                class="bouncy-btn bg-white hover:bg-amber-50 rounded-2xl p-4 border-4 border-slate-200 hover:border-amber-400 shadow-md flex flex-col items-center">
-                <span class="text-5xl mb-1">${item.emoji}</span>
-                <span class="text-base font-bold text-slate-700">${item.label}</span>
-              </button>
+              <div class="flex flex-col items-stretch gap-2">
+                <button onclick="pickTrainSound('${item.id}')"
+                  onpointerenter="hoverPreviewSound(event, '${item.id}')"
+                  class="bouncy-btn bg-white hover:bg-amber-50 rounded-2xl p-4 border-4 border-slate-200 hover:border-amber-400 shadow-md flex flex-col items-center">
+                  <span class="text-5xl mb-1">${item.emoji}</span>
+                  <span class="text-base font-bold text-slate-700">${item.label}</span>
+                </button>
+                <button onclick="previewSound('${item.id}')" aria-label="Luister naar ${item.label}"
+                  class="bouncy-btn py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-amber-950 text-2xl border-b-4 border-amber-500 shadow-sm">
+                  🔊
+                </button>
+              </div>
             `).join('')}
           </div>
         </div>
       `;
+    }
+
+    // Geluid vooraf beluisteren zonder het te kiezen
+    let lastPreview = { id: null, time: 0 };
+    function previewSound(soundId) {
+      if (luisterState.isPlaying) return; // niet door de opgave heen spelen
+      const item = getSoundItem(soundId);
+      if (!item) return;
+      const now = Date.now();
+      // Niet opnieuw starten als hetzelfde geluid net nog speelt
+      if (lastPreview.id === soundId && now - lastPreview.time < 1500) return;
+      lastPreview = { id: soundId, time: now };
+      item.play();
+    }
+
+    // Enkel bij een echte muis: op een tablet bestaat 'erover gaan' niet
+    function hoverPreviewSound(event, soundId) {
+      if (event.pointerType !== 'mouse') return;
+      previewSound(soundId);
     }
 
     function playTrainSequence() {
@@ -907,16 +938,18 @@
         setTimeout(() => {
           item.play();
           if (index === luisterState.sequence.length - 1) {
-            setTimeout(() => { luisterState.isPlaying = false; }, 700);
+            setTimeout(() => { luisterState.isPlaying = false; }, 1600);
           }
-        }, index * 1200);
+        }, index * 2200);
       });
     }
 
     function pickTrainSound(soundId) {
       const item = SOUND_ITEMS.find(s => s.id === soundId);
       if (!item) return;
-      item.play();
+      // Niet dubbel afspelen als het geluid net via de muis te horen was
+      const justPreviewed = lastPreview.id === soundId && Date.now() - lastPreview.time < 1500;
+      if (!justPreviewed) item.play();
 
       if (luisterState.userSequence.length < luisterState.sequence.length) {
         luisterState.userSequence.push(item);
@@ -926,11 +959,15 @@
           setTimeout(() => {
             const isCorrect = luisterState.sequence.every((s, i) => s.id === luisterState.userSequence[i].id);
             if (isCorrect) {
-              awardStar('1.2.GK2.1-2', 'Joepie! Alle geluiden staan in de juiste volgorde in de trein!');
+              awardStar('1.2.GK2.1-2', luisterState.sequence.length === 1
+                ? `Joepie! Dat was de ${luisterState.sequence[0].label.toLowerCase()}!`
+                : 'Joepie! Alle geluiden staan in de juiste volgorde in de trein!');
               setTimeout(initGeluidenTrein, 600);
             } else {
               playGentleTryAgain();
-              speakDutch('Oeps, luister nog eens goed naar de volgorde!');
+              speakDutch(luisterState.sequence.length === 1
+                ? 'Oeps, luister nog eens goed!'
+                : 'Oeps, luister nog eens goed naar de volgorde!');
               luisterState.userSequence = [];
               renderGeluidenTreinUI();
             }
@@ -1034,7 +1071,7 @@
       const item = SYLLABLE_WORDS[luisterState.syllableIndex % SYLLABLE_WORDS.length];
       if (luisterState.tappedSyllables < item.parts.length) {
         const partText = item.parts[luisterState.tappedSyllables];
-        SOUND_ITEMS[2].play(); // Drum sound
+        getSoundItem('trom').play(); // Trommelgeluid
         speakDutch(partText, 0.95);
         luisterState.tappedSyllables += 1;
         renderKlankgroepenUI(item);
